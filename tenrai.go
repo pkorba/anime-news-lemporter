@@ -206,19 +206,9 @@ func (nc *NewsContent) ExtractRomajiFromTitle() string {
 
 // Try to replace Romaji anime title within news title with English anime title
 func (nc *NewsContent) TryReplaceTitle() error {
-	romajiTitle, englishTitle := nc.ExtractEnglishFromIntro()
-	if englishTitle != "" {
-		nc.AnimeTitleEn = englishTitle
-		// Keep Romaji title for duplicate search
-		nc.AnimeTitleRo = romajiTitle
-		nc.SwapAndTruncateTitles()
-		return nil
-	}
-
 	nc.AnimeTitleRo = nc.ExtractRomajiFromTitle()
 
 	if nc.AnimeTitleRo != "" {
-		time.Sleep(time.Second)
 		found, err := nc.FindTitle("anime")
 		if err != nil {
 			return fmt.Errorf("find remote title %w", err)
@@ -231,12 +221,26 @@ func (nc *NewsContent) TryReplaceTitle() error {
 		}
 	}
 
+	if nc.AnimeTitleEn != "" {
+		return nil
+	}
+
+	romajiTitle, englishTitle := nc.ExtractEnglishFromIntro()
+	if englishTitle != "" {
+		nc.AnimeTitleEn = englishTitle
+		// Keep Romaji title for duplicate search
+		nc.AnimeTitleRo = romajiTitle
+		nc.SwapAndTruncateTitles()
+		return nil
+	}
+
 	return nil
 }
 
 // If romaji title is the same as one found in relations,
 // try to grab English title from anime/manga details
 func (nc *NewsContent) FindTitle(mediaType string) (bool, error) {
+	time.Sleep(time.Second)
 	var collection []RelatedItem
 	if mediaType == "anime" {
 		collection = nc.Relations.Anime
