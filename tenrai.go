@@ -318,7 +318,8 @@ var synopsisDelimiters = regexp.MustCompile(`(?i)(\(Source:.*?\)|\\\[.*?MAL Rewr
 var staffRegex = regexp.MustCompile(`^(Staff:?)\s\s\n`)
 var castRegex = regexp.MustCompile(`^(Cast:?)\s\s\n`)
 var synopsisRegex = regexp.MustCompile(`^(Synopsis:?\s\s\n)`)
-var noteRegex = regexp.MustCompile(`^_?Note:`)
+var linksRegex = regexp.MustCompile(`^Official\s(site|X):`)
+var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Main\sPV)|(on MAL)`)
 
 func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 
@@ -338,6 +339,12 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 		releaseDate := getReleaseDate(textArray[1], jsonData.Data.Date)
 		if releaseDate != "" {
 			newsContent.ReleaseDate = "**Release date:** " + releaseDate
+		} else if len(textArray) >= 3 {
+			// Rarely they put it in the second paragraph
+			releaseDate = getReleaseDate(textArray[2], jsonData.Data.Date)
+			if releaseDate != "" {
+				newsContent.ReleaseDate = "**Release date:** " + releaseDate
+			}
 		}
 		newsContent.Intro = textArray[1]
 	}
@@ -365,26 +372,23 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 
 				// Remove here, restore when printing in order to put the whole thing in spoiler
 				newsContent.Synopsis = replaceFirst(synopsisRegex, clearedPara, "")
-			case strings.HasPrefix(clearedPara, "Official site: "):
+			case linksRegex.MatchString(clearedPara):
 				newsContent.OfficialLinks = clearedPara
+				synopsisSpotted = false
 			case strings.HasPrefix(clearedPara, "Source: "):
 				newsContent.Source = strings.Replace(clearedPara, "Source:", "**Source:**", 1)
 				newsContent.Source += fmt.Sprintf(", [MyAnimeList](%s)", jsonData.Data.URL)
 				synopsisSpotted = false
 			case strings.HasPrefix(clearedPara, "[YouTube video]"):
 				newsContent.TeaserPV = "**PV:** " + clearedPara
-			case noteRegex.MatchString(clearedPara):
-				continue
+				synopsisSpotted = false
+			case skipRegex.MatchString(clearedPara):
+				synopsisSpotted = false
 			default:
 				if synopsisSpotted {
 					if loc := synopsisDelimiters.FindStringIndex(clearedPara); loc != nil {
 						clearedPara = clearedPara[:loc[0]] + clearedPara[loc[1]:]
 						synopsisSpotted = false
-					}
-
-					if strings.Contains(clearedPara, "on MAL") {
-						synopsisSpotted = false
-						continue
 					}
 
 					newsContent.Synopsis += ("  \n" + clearedPara)
