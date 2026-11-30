@@ -339,13 +339,8 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 		releaseDate := getReleaseDate(textArray[1], jsonData.Data.Date)
 		if releaseDate != "" {
 			newsContent.ReleaseDate = "**Release date:** " + releaseDate
-		} else if len(textArray) >= 3 {
-			// Rarely they put it in the second paragraph
-			releaseDate = getReleaseDate(textArray[2], jsonData.Data.Date)
-			if releaseDate != "" {
-				newsContent.ReleaseDate = "**Release date:** " + releaseDate
-			}
 		}
+
 		newsContent.Intro = textArray[1]
 	}
 
