@@ -149,18 +149,26 @@ func (nc *NewsContent) SwapAndTruncateTitles() {
 	original := []rune(nc.Title)
 
 	if title != "" {
-		newTitle := []rune(strings.Replace(nc.Title, title, nc.AnimeTitleEn, 1))
+		if strings.Contains(title, "Season") && !strings.Contains(nc.AnimeTitleEn, "Season") {
+			slog.Warn(
+				"English anime title is missing 'Season', omitting replacement",
+				"roAnimeTitle", title,
+				"enAnimeTitle", nc.AnimeTitleEn,
+			)
+		} else {
+			newTitle := []rune(strings.Replace(nc.Title, title, nc.AnimeTitleEn, 1))
 
-		if len(newTitle) <= maxTitleRunes {
-			nc.Title = string(newTitle)
-			return
+			if len(newTitle) <= maxTitleRunes {
+				nc.Title = string(newTitle)
+				return
+			}
+
+			slog.Warn(
+				"English title too long, omitting replacement",
+				"oldTitle", nc.Title,
+				"newTitle", string(newTitle),
+			)
 		}
-
-		slog.Warn(
-			"English title too long, omitting replacement",
-			"oldTitle", nc.Title,
-			"newTitle", string(newTitle),
-		)
 	}
 
 	// Keep the original title, but enforce the limit if needed.
