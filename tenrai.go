@@ -319,7 +319,7 @@ var staffRegex = regexp.MustCompile(`^(Staff:?)\s\s\n`)
 var castRegex = regexp.MustCompile(`^(Cast:?)\s\s\n`)
 var synopsisRegex = regexp.MustCompile(`^(Synopsis:?\s\s\n)`)
 var linksRegex = regexp.MustCompile(`^Official\s(site|X):`)
-var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Main\sPV)|(on MAL)`)
+var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Main\sPV|Announcement)|(on MAL)`)
 
 func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 
