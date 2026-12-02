@@ -486,7 +486,7 @@ func getReleaseDate(text string, publishedDate time.Time) string {
 	return fmt.Sprintf("%s %s, %s", month, day, year)
 }
 
-var prevRole = regexp.MustCompile(`\s(\(_[^_]+_\))`)
+var prevRole = regexp.MustCompile(`\s(\(_[^_]+_[^)]*?\))`)
 
 // Remove example roles written in parentheses
 func RemovePreviousRoles(text string) string {
