@@ -88,16 +88,16 @@ func (nc *NewsContent) Body() string {
 		b.WriteString("  \n  \n")
 	}
 
+	if nc.TeaserPV != "" {
+		b.WriteString(nc.TeaserPV)
+		b.WriteString("  \n  \n")
+	}
+
 	if len(nc.InlineRoles) > 0 {
 		for _, inlineRole := range nc.InlineRoles {
 			b.WriteString(inlineRole)
 			b.WriteString("  \n  \n")
 		}
-	}
-
-	if nc.TeaserPV != "" {
-		b.WriteString(nc.TeaserPV)
-		b.WriteString("  \n  \n")
 	}
 
 	if nc.Cast != "" {
@@ -396,6 +396,7 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 
 					newsContent.Synopsis += ("  \n" + clearedPara)
 				} else if ContainsAny(clearedPara, inlineKeywords) {
+					clearedPara = strings.ReplaceAll(clearedPara, "video below", "video above")
 					newsContent.InlineRoles = append(newsContent.InlineRoles, clearedPara)
 				}
 			}
