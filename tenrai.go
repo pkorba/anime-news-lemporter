@@ -144,9 +144,9 @@ func (nc *NewsContent) GetTitles() []string {
 
 // Replace Romaji anime title with English one within news title. Truncate if needed
 func (nc *NewsContent) SwapAndTruncateTitles() {
-	title := nc.ExtractRomajiFromTitle()
 	const maxTitleRunes = 200
-	original := []rune(nc.Title)
+	title := nc.ExtractRomajiFromTitle()
+	nc.Title = ReplacePromoPV(nc.Title)
 
 	if title != "" {
 		if strings.Contains(title, "Season") && !strings.Contains(nc.AnimeTitleEn, "Season") {
@@ -172,6 +172,7 @@ func (nc *NewsContent) SwapAndTruncateTitles() {
 	}
 
 	// Keep the original title, but enforce the limit if needed.
+	original := []rune(nc.Title)
 	if len(original) > maxTitleRunes {
 		nc.Title = string(original[:maxTitleRunes])
 		slog.Warn(
@@ -180,6 +181,12 @@ func (nc *NewsContent) SwapAndTruncateTitles() {
 			"newTitle", nc.Title,
 		)
 	}
+}
+
+var promoRegex = regexp.MustCompile(`\bPromo\b`)
+
+func ReplacePromoPV(title string) string {
+	return promoRegex.ReplaceAllString(title, "PV")
 }
 
 var titleFromIntro = regexp.MustCompile(`\[_([^]]+)_\]\(https://myanimelist\.net/(?:manga|anime)/\d+/?\)\s\(_([^)_]+)_\)`)
