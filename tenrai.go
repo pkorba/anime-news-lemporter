@@ -334,7 +334,8 @@ var staffRegex = regexp.MustCompile(`^(Staff:?)\s\s\n`)
 var castRegex = regexp.MustCompile(`^(Cast:?)\s\s\n`)
 var synopsisRegex = regexp.MustCompile(`^(Synopsis:?\s\s\n)`)
 var linksRegex = regexp.MustCompile(`^Official\s(site|X):`)
-var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Main\sPV|Announcement)|(on MAL)`)
+var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Main\sPV|` +
+	`Announcement|Super\sTeaser|Ultra\sTeaser|Super\sTrailer|Ultra\sTrailer)|(on MAL)`)
 
 func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 
@@ -374,9 +375,7 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 				newsContent.Cast = strings.ReplaceAll(newsContent.Cast, " **NEW**", "")
 			case synopsisRegex.MatchString(clearedPara):
 				// Set a flag if synopsis could continue in other paragraphs
-				if loc := synopsisDelimiters.FindStringIndex(clearedPara); loc != nil {
-					clearedPara = clearedPara[:loc[0]] + clearedPara[loc[1]:]
-				} else {
+				if !synopsisDelimiters.MatchString(clearedPara) {
 					synopsisSpotted = true
 				}
 
@@ -396,8 +395,7 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 				synopsisSpotted = false
 			default:
 				if synopsisSpotted {
-					if loc := synopsisDelimiters.FindStringIndex(clearedPara); loc != nil {
-						clearedPara = clearedPara[:loc[0]] + clearedPara[loc[1]:]
+					if synopsisDelimiters.MatchString(clearedPara) {
 						synopsisSpotted = false
 					}
 
