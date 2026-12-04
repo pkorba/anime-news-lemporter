@@ -399,7 +399,7 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 						synopsisSpotted = false
 					}
 
-					newsContent.Synopsis += ("  \n" + clearedPara)
+					newsContent.Synopsis += ("  \n  \n" + clearedPara)
 				} else if ContainsAny(clearedPara, inlineKeywords) {
 					clearedPara = strings.ReplaceAll(clearedPara, "video below", "video above")
 					newsContent.InlineRoles = append(newsContent.InlineRoles, clearedPara)
