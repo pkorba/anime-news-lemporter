@@ -93,6 +93,12 @@ func (nc *NewsContent) Body() string {
 		b.WriteString("  \n  \n")
 	}
 
+	if nc.Synopsis != "" {
+		b.WriteString("::: spoiler **Synopsis:**  \n")
+		b.WriteString(nc.Synopsis)
+		b.WriteString("  \n:::  \n  \n")
+	}
+
 	if len(nc.InlineRoles) > 0 {
 		for _, inlineRole := range nc.InlineRoles {
 			b.WriteString(inlineRole)
@@ -108,12 +114,6 @@ func (nc *NewsContent) Body() string {
 	if nc.Staff != "" {
 		b.WriteString(nc.Staff)
 		b.WriteString("  \n  \n")
-	}
-
-	if nc.Synopsis != "" {
-		b.WriteString("::: spoiler **Synopsis:**  \n")
-		b.WriteString(nc.Synopsis)
-		b.WriteString("  \n:::  \n  \n")
 	}
 
 	if nc.OfficialLinks != "" {
