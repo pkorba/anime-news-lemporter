@@ -44,7 +44,7 @@ func main() {
 	}
 
 	file, err := os.OpenFile(
-		filepath.Join(workDir, "aninlem.log"),
+		filepath.Join(workDir, "anime-news-lemporter.log"),
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
 		0644,
 	)
