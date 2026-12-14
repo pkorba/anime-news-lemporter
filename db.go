@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	_ "modernc.org/sqlite"
+	"strings"
 	"time"
 )
 
@@ -33,7 +35,8 @@ func (sdb *SQLiteDB) Init(driver string, path string) error {
 			lemmy_id       INTEGER NULL,
 			published_at   INTEGER NOT NULL,
 			check_keywords BOOLEAN NOT NULL DEFAULT FALSE,
-			processed      BOOLEAN NOT NULL DEFAULT FALSE
+			processed      BOOLEAN NOT NULL DEFAULT FALSE,
+			synopsis       TEXT NULL
 		)`,
 	)
 	if err != nil {
@@ -173,7 +176,7 @@ func (sdb *SQLiteDB) MarkIDAsProcessed(id int64) error {
 		id,
 	)
 	if err != nil {
-		return fmt.Errorf("set id %d as processed: %w", id, err)
+		return fmt.Errorf("set ID %d as processed: %w", id, err)
 	}
 
 	return nil
@@ -204,4 +207,52 @@ func (sdb *SQLiteDB) GetCheckKeywords(id int64) (bool, error) {
 	}
 
 	return checkKeywords, nil
+}
+
+func (sdb *SQLiteDB) GetSynopsis(ids []int64) (string, error) {
+	if len(ids) == 0 {
+		return "", nil
+	}
+
+	placeholders := make([]string, len(ids))
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+
+	query := fmt.Sprintf(`
+		SELECT synopsis
+		FROM news_items
+		WHERE id IN (%s)
+		AND synopsis IS NOT NULL
+		ORDER BY published_at DESC
+		LIMIT 1`,
+		strings.Join(placeholders, ","),
+	)
+
+	var synopsis string
+	err := sdb.DB.QueryRowContext(sdb.Ctx, query, args...).Scan(&synopsis)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", nil
+		}
+
+		return "", err
+	}
+
+	return synopsis, nil
+}
+
+func (sdb *SQLiteDB) SetSynopsis(id int64, synopsis string) error {
+	_, err := sdb.DB.ExecContext(sdb.Ctx,
+		`UPDATE news_items SET synopsis = ? WHERE id = ?`,
+		synopsis,
+		id,
+	)
+	if err != nil {
+		return fmt.Errorf("set synopsis for ID %d: %w", id, err)
+	}
+
+	return nil
 }

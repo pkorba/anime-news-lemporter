@@ -213,6 +213,14 @@ func ProcessNews(db *SQLiteDB, lemmyData *LemmyData) error {
 			continue
 		}
 
+		if newsContent.Synopsis != "" {
+			if err := db.SetSynopsis(newsID, newsContent.Synopsis); err != nil {
+				return fmt.Errorf(
+					"save synopsis for news entry ID %d: %w", newsID, err)
+			}
+		}
+
+		// Ignore if the intro does not contain keywords indicating newsworthy content
 		checkKeywords, err := db.GetCheckKeywords(newsID)
 		if err != nil {
 			return fmt.Errorf("get check_keywords %w", err)
@@ -226,12 +234,14 @@ func ProcessNews(db *SQLiteDB, lemmyData *LemmyData) error {
 			continue
 		}
 
+		// Try replacing Romaji title with English one
 		ogTitle := newsContent.ExtractRomajiFromTitle()
 
 		if err := newsContent.TryReplaceTitle(); err != nil {
 			slog.Error("replace romaji title", "error", err)
 		}
 
+		// Look for duplicates
 		queryList := newsContent.GetTitles()
 		if ogTitle != "" && ogTitle != newsContent.AnimeTitleRo {
 			queryList = append(queryList, ogTitle)
@@ -253,6 +263,23 @@ func ProcessNews(db *SQLiteDB, lemmyData *LemmyData) error {
 			}
 			slog.Info("posting omitted, marked news as processed", "newsID", newsID)
 			continue
+		}
+
+		// Try to grab synopsis from older related news
+		if newsContent.Synopsis == "" && newsContent.AnimeID != 0 {
+			relatedIDs, err := newsContent.GetRelatedNews()
+			if err != nil {
+				slog.Error("get related news", "error", err)
+			}
+
+			synopsis, err := db.GetSynopsis(relatedIDs)
+			if err != nil {
+				slog.Error("get synopsis", "error", err)
+			}
+
+			if synopsis != "" {
+				newsContent.Synopsis = synopsis
+			}
 		}
 
 		if newsContent.ImageURL != "" {

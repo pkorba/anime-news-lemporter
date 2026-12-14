@@ -68,6 +68,7 @@ type NewsContent struct {
 	Title         string
 	AnimeTitleEn  string
 	AnimeTitleRo  string
+	AnimeID       int
 	ImageURL      string
 	Intro         string
 	ReleaseDate   string
@@ -127,6 +128,28 @@ func (nc *NewsContent) Body() string {
 	}
 
 	return strings.TrimSpace(b.String())
+}
+
+func (nc *NewsContent) GetRelatedNews() ([]int64, error) {
+	time.Sleep(time.Second)
+	url := fmt.Sprintf("https://api.tenrai.org/v1/anime/%d/news", nc.AnimeID)
+
+	data, err := Request(url)
+	if err != nil {
+		return []int64{}, fmt.Errorf("download related news for ID %d: %w", nc.AnimeID, err)
+	}
+
+	var jsonData Response
+	if err := json.Unmarshal(data, &jsonData); err != nil {
+		return []int64{}, fmt.Errorf("unmarshal news for ID %d: %w", nc.AnimeID, err)
+	}
+
+	ids := make([]int64, 0, len(jsonData.Data))
+	for _, item := range jsonData.Data {
+		ids = append(ids, item.MALID)
+	}
+
+	return ids, nil
 }
 
 func (nc *NewsContent) GetTitles() []string {
@@ -265,10 +288,14 @@ func (nc *NewsContent) FindTitle(mediaType string) (bool, error) {
 
 	for _, content := range collection {
 		if nc.AnimeTitleRo == content.Name {
+			// ID is used for finding synopsis
+			nc.AnimeID = content.MALID
+
 			animeTitleEn, err := FetchRemoteTitle(mediaType, content.MALID)
 			if err != nil {
 				return false, err
 			}
+
 			if animeTitleEn != "" {
 				nc.AnimeTitleEn = animeTitleEn
 				nc.SwapAndTruncateTitles()
