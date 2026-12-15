@@ -359,7 +359,7 @@ var inlineKeywords = []string{
 var synopsisDelimiters = regexp.MustCompile(`(?i)(\(Source:.*?\)|\\\[.*?MAL Rewrite\\\])`)
 var staffRegex = regexp.MustCompile(`^(Staff:?)\s\s\n`)
 var castRegex = regexp.MustCompile(`^(Cast:?)\s\s\n`)
-var synopsisRegex = regexp.MustCompile(`^(Synopsis:?\s\s\n)`)
+var synopsisRegex = regexp.MustCompile(`^((?:Synopsis|Introduction):?\s\s\n)`)
 var linksRegex = regexp.MustCompile(`^Official\s(site|X):`)
 var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Main\sPV|` +
 	`Announcement|Super\sTeaser|Ultra\sTeaser|Super\sTrailer|Ultra\sTrailer)|(on MAL)`)
