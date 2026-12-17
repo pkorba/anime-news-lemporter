@@ -205,10 +205,12 @@ func (nc *NewsContent) SwapAndTruncateTitles() {
 	}
 }
 
-var titleFromIntro = regexp.MustCompile(`\[_([^]]+)_\]\(https://myanimelist\.net/(?:manga|anime)/\d+/?\)\s\(_([^)_]+)_\)`)
+var titleFromIntro = regexp.MustCompile(`\[_([^\]]+)_\]\(https://myanimelist\.net/(?:manga|anime)/\d+/?\)\s\(_([^)_]+)_\)`)
+var titleFromFirstSentence = regexp.MustCompile(`^(?:\[[^\]]*?\]\([^)]*?\)|[^.])+?\(_([^_]+)_\)`)
 
 // Extract title from sentence in the first paragraph
 // [_Romaji Title_](https://myanimelist.net/manga/123) (_English Title_)
+// Fallback skips links and grabs the first (_English Title_) within the first sentence
 func (nc *NewsContent) ExtractEnglishFromIntro() (string, string) {
 	matches := titleFromIntro.FindStringSubmatch(nc.Intro)
 
@@ -216,6 +218,13 @@ func (nc *NewsContent) ExtractEnglishFromIntro() (string, string) {
 		romajiTitle := matches[1]
 		englishTitle := matches[2]
 		return romajiTitle, englishTitle
+	}
+
+	// Fallback to grab at least the English title from the first parentheses in the first sentence
+	matches = titleFromFirstSentence.FindStringSubmatch(nc.Intro)
+	if len(matches) >= 2 {
+		englishTitle := matches[1]
+		return "", englishTitle
 	}
 
 	return "", ""
@@ -259,9 +268,12 @@ func (nc *NewsContent) TryReplaceTitle() error {
 
 	romajiTitle, englishTitle := nc.ExtractEnglishFromIntro()
 	if englishTitle != "" {
-		nc.AnimeTitleEn = englishTitle
 		// Keep Romaji title for duplicate search
-		nc.AnimeTitleRo = romajiTitle
+		if romajiTitle != "" {
+			nc.AnimeTitleRo = romajiTitle
+		}
+
+		nc.AnimeTitleEn = englishTitle
 		nc.SwapAndTruncateTitles()
 		return nil
 	}
