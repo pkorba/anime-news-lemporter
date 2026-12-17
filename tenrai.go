@@ -450,7 +450,7 @@ func replaceFirst(re *regexp.Regexp, text string, replacement string) string {
 
 var dateRegex = regexp.MustCompile(`(?P<prefix>began\sairing|broadcast|\bstream|debut|\bair|scheduled|will\srun|premiered?|revealing).*?(?:` +
 	`(?:(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)\s(?P<day>\d{1,2}),\s(?P<year>\d{4}))|` +
-	`(?:(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)\s(?P<year>\d{4}))|` +
+	`(?:(?P<month>January|February|March|April|May|June|July|August|September|October|November|December|Winter|Spring|Summer|Fall)\s(?P<year>\d{4}))|` +
 	`(?:(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)\s(?P<day>\d{1,2}))|` +
 	`(?P<month>January|February|March|April|May|June|July|August|September|October|November|December)|` +
 	`(?:^|[^\w/])(?P<year>\d{4})(?:$|[^\w/])` +
