@@ -573,6 +573,7 @@ var announcementKeywords = []string{
 	"Gets Sequel",
 	"Gets Theatrical Anime",
 	"in Production",
+	"New Anime",
 }
 
 func HasDuplicates(gl *GoLemmy, queryList []string, communityName string) (bool, error) {
