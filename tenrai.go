@@ -301,7 +301,9 @@ func (nc *NewsContent) FindTitle(mediaType string) (bool, error) {
 	for _, content := range collection {
 		if nc.AnimeTitleRo == content.Name {
 			// ID is used for finding synopsis
-			nc.AnimeID = content.MALID
+			if mediaType == "anime" {
+				nc.AnimeID = content.MALID
+			}
 
 			animeTitleEn, err := FetchRemoteTitle(mediaType, content.MALID)
 			if err != nil {
