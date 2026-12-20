@@ -89,10 +89,10 @@ func run(db *SQLiteDB, lemmyData *LemmyData, workDir string) error {
 		if err := db.UpdateTagDate(tag); err != nil {
 			return err
 		}
+	}
 
-		if err := ProcessNews(db, lemmyData); err != nil {
-			return err
-		}
+	if err := ProcessNews(db, lemmyData); err != nil {
+		return err
 	}
 
 	return nil
