@@ -64,7 +64,7 @@ func (g *GoLemmy) Search(communityName string, queryList []string, limit int) ([
 
 		for _, post := range sr.Posts {
 			// Ignore self-posts and episode threads
-			if strings.ToLower(post.Creator.ActorID) != strings.ToLower(g.ActorID) &&
+			if !strings.EqualFold(post.Creator.ActorID, g.ActorID) &&
 				!strings.Contains(post.Post.Name, "[Episode]") {
 				searchResult := SearchResult{
 					Name: post.Post.Name,
