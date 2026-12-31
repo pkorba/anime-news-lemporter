@@ -165,7 +165,7 @@ func (nc *NewsContent) GetTitles() []string {
 	return queryList
 }
 
-// Replace Romaji anime title with English one within news title. Truncate if needed
+// SwapAndTruncateTitles replaces Romaji anime title with English one within news title. Truncates if needed.
 func (nc *NewsContent) SwapAndTruncateTitles() {
 	const maxTitleRunes = 200
 	title := nc.ExtractRomajiFromTitle()
@@ -208,9 +208,9 @@ func (nc *NewsContent) SwapAndTruncateTitles() {
 var titleFromIntro = regexp.MustCompile(`\[_([^\]]+)_\]\(https://myanimelist\.net/(?:manga|anime)/\d+/?\)\s\(_([^)_]+)_\)`)
 var titleFromFirstSentence = regexp.MustCompile(`^(?:\[[^\]]*?\]\([^)]*?\)|[^.])+?\(_([^_]+)_\)`)
 
-// Extract title from sentence in the first paragraph
-// [_Romaji Title_](https://myanimelist.net/manga/123) (_English Title_)
-// Fallback skips links and grabs the first (_English Title_) within the first sentence
+// ExtractEnglishFromIntro extracts title from sentence in the first paragraph:
+// '[_Romaji Title_](https://myanimelist.net/manga/123) (_English Title_)'.
+// Fallback skips links and grabs the first '(_English Title_)' within the first sentence.
 func (nc *NewsContent) ExtractEnglishFromIntro() (string, string) {
 	matches := titleFromIntro.FindStringSubmatch(nc.Intro)
 
@@ -232,7 +232,7 @@ func (nc *NewsContent) ExtractEnglishFromIntro() (string, string) {
 
 var titleFromTitle = regexp.MustCompile(`'(.*?)'`)
 
-// Extract title from news title 'Romaji Title'
+// ExtractRomajiFromTitle extracts title from news title 'Romaji Title'.
 func (nc *NewsContent) ExtractRomajiFromTitle() string {
 	matches := titleFromTitle.FindStringSubmatch(nc.Title)
 
@@ -244,7 +244,7 @@ func (nc *NewsContent) ExtractRomajiFromTitle() string {
 	return ""
 }
 
-// Try to replace Romaji anime title within news title with English anime title
+// TryReplaceTitle tries to replace Romaji anime title within news title with English anime title.
 func (nc *NewsContent) TryReplaceTitle() error {
 	nc.AnimeTitleRo = nc.ExtractRomajiFromTitle()
 	nc.Title = ReplacePromoPV(nc.Title)
@@ -287,8 +287,8 @@ func ReplacePromoPV(title string) string {
 	return promoRegex.ReplaceAllString(title, "PV")
 }
 
-// If romaji title is the same as one found in relations,
-// try to grab English title from anime/manga details
+// FindTitle tries to grab English title from anime/manga details
+// if romaji title is the same as one found in relations.
 func (nc *NewsContent) FindTitle(mediaType string) (bool, error) {
 	time.Sleep(time.Second)
 	var collection []RelatedItem
@@ -323,7 +323,7 @@ func (nc *NewsContent) FindTitle(mediaType string) (bool, error) {
 	return false, nil
 }
 
-// Fetch English title from anime/manga details page
+// FetchRemoteTitle fetches English title from anime/manga details page.
 func FetchRemoteTitle(mediumType string, id int) (string, error) {
 	url := fmt.Sprintf("https://api.tenrai.org/v1/%s/%d", mediumType, id)
 	data, err := Request(url)
@@ -379,7 +379,6 @@ var skipRegex = regexp.MustCompile(`^(_?Note:|Teaser|Trailer|PV|Character\sPV|Ma
 	`Announcement|Super\sTeaser|Ultra\sTeaser|Super\sTrailer|Ultra\sTrailer)|(on MAL)`)
 
 func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
-
 	var jsonData ResponseDetails
 
 	if err := json.Unmarshal(data, &jsonData); err != nil {
@@ -453,7 +452,7 @@ func ParseTenraiNewsDetails(data []byte) (NewsContent, error) {
 	return newsContent, nil
 }
 
-// Replace first capture group
+// replaceFirst replaces first capture group.
 func replaceFirst(re *regexp.Regexp, text string, replacement string) string {
 	idx := re.FindStringSubmatchIndex(text)
 	if idx == nil {
@@ -536,7 +535,7 @@ func getReleaseDate(text string, publishedDate time.Time) string {
 
 var prevRole = regexp.MustCompile(`\s(\(_[^_]+_[^)]*?\))`)
 
-// Remove example roles written in parentheses
+// RemovePreviousRoles removes example roles written in parentheses.
 func RemovePreviousRoles(text string) string {
 	return prevRole.ReplaceAllString(text, "")
 }
@@ -615,12 +614,12 @@ func DownloadNews(tag string, publishedAfter time.Time) ([]byte, error) {
 	values.Add("tag", tag)
 	values.Add("published_after", timeFormatted)
 	values.Add("limit", "10")
-	requestUrl := fmt.Sprintf(
+	requestURL := fmt.Sprintf(
 		"https://api.tenrai.org/v1/news?%s",
 		values.Encode(),
 	)
 
-	result, err := Request(requestUrl)
+	result, err := Request(requestURL)
 	if err != nil {
 		return []byte{}, err
 	}
@@ -629,9 +628,9 @@ func DownloadNews(tag string, publishedAfter time.Time) ([]byte, error) {
 }
 
 func DownloadNewsDetails(id int64) ([]byte, error) {
-	requestUrl := fmt.Sprintf("https://api.tenrai.org/v1/news/%d", id)
+	requestURL := fmt.Sprintf("https://api.tenrai.org/v1/news/%d", id)
 
-	result, err := Request(requestUrl)
+	result, err := Request(requestURL)
 	if err != nil {
 		return []byte{}, err
 	}

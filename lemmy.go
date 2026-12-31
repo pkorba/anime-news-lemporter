@@ -17,7 +17,7 @@ type GoLemmy struct {
 	Ctx      context.Context
 	Client   *lemmy.Client
 	ActorID  string
-	ImageUrl string
+	ImageURL string
 }
 
 func (g *GoLemmy) Login(instance string, username string, password string) error {
@@ -30,7 +30,7 @@ func (g *GoLemmy) Login(instance string, username string, password string) error
 	}
 
 	g.ActorID = strings.TrimSuffix(instance, "/") + "/u/" + username
-	g.ImageUrl = strings.TrimSuffix(instance, "/") + "/pictrs/image"
+	g.ImageURL = strings.TrimSuffix(instance, "/") + "/pictrs/image"
 
 	err = g.Client.ClientLogin(g.Ctx, lemmy.Login{
 		UsernameOrEmail: username,
@@ -125,7 +125,7 @@ func (g *GoLemmy) UploadImage(data []byte) (string, error) {
 		return "", err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, g.ImageUrl, &body)
+	req, err := http.NewRequest(http.MethodPost, g.ImageURL, &body)
 	if err != nil {
 		return "", err
 	}
@@ -158,5 +158,5 @@ func (g *GoLemmy) UploadImage(data []byte) (string, error) {
 		return "", fmt.Errorf("upload failed: response contained no files")
 	}
 
-	return g.ImageUrl + "/" + jsonData.Files[0].File, nil
+	return g.ImageURL + "/" + jsonData.Files[0].File, nil
 }

@@ -128,12 +128,12 @@ func FetchNews(db *SQLiteDB, tag string, blacklist []string) error {
 		return fmt.Errorf("get tag date for %s: %w", tag, err)
 	}
 
-	newsJson, err := DownloadNews(tag, tagDate.Add(-6*time.Hour))
+	newsJSON, err := DownloadNews(tag, tagDate.Add(-6*time.Hour))
 	if err != nil {
 		return fmt.Errorf("get news for tag %s: %w", tag, err)
 	}
 
-	newsItems, err := ParseTenraiNews(newsJson)
+	newsItems, err := ParseTenraiNews(newsJSON)
 	if err != nil {
 		return fmt.Errorf("parse news for tag %s: %w", tag, err)
 	}
@@ -201,13 +201,13 @@ func ProcessNews(db *SQLiteDB, lemmyData *LemmyData) error {
 
 	for _, newsID := range unprocessedNewsEntryIDs {
 		time.Sleep(time.Second)
-		newsDetailsJson, err := DownloadNewsDetails(newsID)
+		newsDetailsJSON, err := DownloadNewsDetails(newsID)
 		if err != nil {
 			slog.Error("download details", "newsID", newsID, "error", err)
 			continue
 		}
 
-		newsContent, err := ParseTenraiNewsDetails(newsDetailsJson)
+		newsContent, err := ParseTenraiNewsDetails(newsDetailsJSON)
 		if err != nil {
 			slog.Error("parse details", "newsID", newsID, "error", err)
 			continue
@@ -287,11 +287,11 @@ func ProcessNews(db *SQLiteDB, lemmyData *LemmyData) error {
 			if err != nil {
 				slog.Error("download image", "MAL_ID", newsID, "error", err)
 			} else {
-				imageUrl, err := gl.UploadImage(imageData)
+				imageURL, err := gl.UploadImage(imageData)
 				if err != nil {
 					slog.Error("upload image", "MAL_ID", newsID, "error", err)
 				} else {
-					newsContent.ImageURL = imageUrl
+					newsContent.ImageURL = imageURL
 				}
 			}
 		}
